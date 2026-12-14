@@ -3,37 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bucket Storage</title>
+<title>Bucket Storage · Pastel Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0d7560;--line:#cddbd7}
+:root{
+  --pink-bg:#fff5f8;
+  --pink-card:#ffffff;
+  --pink-soft:#ffe6ef;
+  --pink-blush:#ffd6e5;
+  --pink-border:#f6c6d8;
+  --pink-main:#ec6b9b;
+  --pink-hover:#d95385;
+  --pink-text:#4a2534;
+  --pink-muted:#8a5a6e;
+  --pink-danger:#d94e73;
+}
 *{box-sizing:border-box}
-body{margin:0;display:flex;flex-wrap:wrap;min-height:100vh;background:#eef3f2;color:#17211f;font:15px system-ui,sans-serif}
-aside{width:240px;padding:16px;background:#fff;border-right:1px solid var(--line)}
-main{flex:1;min-width:300px;padding:16px}
-button,input{padding:8px 10px;margin:0 4px 8px 0;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
-button{cursor:pointer}.main{background:var(--teal);color:#fff}
-#buckets button{display:block;width:100%;text-align:left}#buckets .on{background:#dcefe9}
-#drop{padding:16px;border:2px dashed var(--line);border-radius:8px}#drop.over{background:#dcefe9}
-li{display:flex;gap:8px;align-items:center;padding:8px;background:#fff;border-bottom:1px solid var(--line)}
-li>:first-child{margin-right:auto}ul{padding:0}
+body{
+  margin:0;
+  display:flex;
+  flex-wrap:wrap;
+  min-height:100vh;
+  background:radial-gradient(circle at top left,#ffeef4 0%,var(--pink-bg) 55%,#fff9fb 100%);
+  color:var(--pink-text);
+  font:15px/1.45 'Quicksand',system-ui,sans-serif;
+}
+aside{
+  width:255px;
+  padding:20px 16px;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(8px);
+  border-right:1.5px solid var(--pink-border);
+  display:flex;
+  flex-direction:column;
+}
+aside h2{
+  margin:0 0 14px;
+  font-size:20px;
+  font-weight:700;
+  color:var(--pink-hover);
+  letter-spacing:-0.2px;
+}
+.tagline{
+  margin:-8px 0 16px;
+  font-size:12.5px;
+  color:var(--pink-muted);
+}
+main{
+  flex:1;
+  min-width:300px;
+  padding:22px 24px;
+}
+.panel{
+  background:var(--pink-card);
+  border:1.5px solid var(--pink-border);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 8px 24px rgba(236,107,155,0.08);
+}
+#title{
+  margin:0 0 14px;
+  font-size:20px;
+  font-weight:700;
+  color:var(--pink-text);
+}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+button,input[type="search"]{
+  padding:8px 13px;
+  border:1.5px solid var(--pink-border);
+  border-radius:12px;
+  background:#fff;
+  color:var(--pink-text);
+  font:600 14px 'Quicksand',system-ui,sans-serif;
+  transition:all .16s ease;
+}
+input[type="search"]{
+  flex:1;
+  min-width:200px;
+  background:#fffafc;
+}
+input[type="search"]:focus{
+  outline:none;
+  border-color:var(--pink-main);
+  box-shadow:0 0 0 3px rgba(236,107,155,0.16);
+}
+button{
+  cursor:pointer;
+}
+button:hover{
+  background:var(--pink-soft);
+  border-color:var(--pink-main);
+  transform:translateY(-1px);
+}
+.main{
+  background:linear-gradient(135deg,#f48fb1 0%,var(--pink-main) 100%);
+  color:#fff;
+  border:none;
+  box-shadow:0 4px 12px rgba(236,107,155,0.25);
+}
+.main:hover{
+  background:linear-gradient(135deg,#ec6b9b 0%,var(--pink-hover) 100%);
+  color:#fff;
+}
+#delBucket{
+  background:#fff0f5;
+  color:var(--pink-danger);
+  border-color:#f5b8cb;
+}
+#delBucket:hover{
+  background:#ffe0ea;
+}
+#buckets{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:10px 0 16px;
+}
+#buckets button{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:0;
+  border-radius:12px;
+  background:#fff9fb;
+}
+#buckets button.on{
+  background:var(--pink-blush);
+  border-color:var(--pink-main);
+  color:var(--pink-hover);
+  font-weight:700;
+}
+#login{
+  margin-top:auto;
+  width:100%;
+  background:#fff0f6;
+  border-style:dashed;
+}
+#status{
+  min-height:20px;
+  margin:6px 0 14px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--pink-hover);
+}
+#drop{
+  padding:16px 18px;
+  margin-bottom:16px;
+  border:2px dashed #f2a8c5;
+  border-radius:14px;
+  background:#fff8fb;
+  color:var(--pink-muted);
+  font-size:14px;
+  transition:all .16s ease;
+}
+#drop.over{
+  background:var(--pink-soft);
+  border-color:var(--pink-main);
+  color:var(--pink-text);
+}
+#drop input[type="file"]{
+  margin-top:6px;
+  font-size:13px;
+}
+ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+li{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px 14px;
+  background:#fffafd;
+  border:1px solid #f7d6e3;
+  border-radius:12px;
+  transition:background .15s ease;
+}
+li:hover{
+  background:#fff2f7;
+}
+li>:first-child{
+  margin-right:auto;
+}
+li a{
+  color:var(--pink-text);
+  text-decoration:none;
+  font-weight:600;
+  word-break:break-word;
+}
+li a:hover{
+  color:var(--pink-hover);
+  text-decoration:underline;
+}
+li small{
+  color:var(--pink-muted);
+  font-weight:600;
+  white-space:nowrap;
+}
+li button{
+  margin:0;
+  padding:5px 10px;
+  font-size:12.5px;
+  border-radius:9px;
+}
 [hidden]{display:none!important}
+@media (max-width:720px){
+  aside{
+    width:100%;
+    border-right:none;
+    border-bottom:1.5px solid var(--pink-border);
+  }
+  #login{
+    margin-top:8px;
+  }
+  main{
+    padding:16px;
+  }
+}
 </style>
 </head>
 <body>
 <aside>
-  <h2>Bucket Storage</h2>
-  <button class="main admin" id="newBucket">Buat bucket</button>
+  <h2>🌸 Bucket Storage</h2>
+  <p class="tagline">Cloud Ruang Penyimpanan Kampus</p>
+  <button class="main admin" id="newBucket">+ Buat bucket</button>
   <div id="buckets"></div>
-  <button id="login">Masuk admin</button>
+  <button id="login">🌷 Masuk admin</button>
 </aside>
 <main>
-  <h2 id="title"></h2>
-  <input type="search" id="search" placeholder="Cari nama file...">
-  <button class="admin" id="newFolder">Folder baru</button>
-  <button class="admin" id="delBucket">Hapus bucket</button>
-  <p id="status" role="status"></p>
-  <div id="drop" class="admin">Seret file ke sini atau <input type="file" id="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg"> (maks. 4 MB per file)</div>
-  <ul id="list"></ul>
+  <div class="panel">
+    <h2 id="title"></h2>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Cari nama file...">
+      <button class="admin" id="newFolder">+ Folder baru</button>
+      <button class="admin" id="delBucket">Hapus bucket</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="drop" class="admin">🎀 Seret file ke sini atau <input type="file" id="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg"> (maks. 4 MB per file)</div>
+    <ul id="list"></ul>
+  </div>
 </main>
 <script>
 let files = [], bucket = '', folder = '', password = '';
@@ -67,7 +287,7 @@ function render() {
   const names = [...new Set(files.map(f => f.path.split('/')[0]))];
   if (!names.includes(bucket)) { bucket = names[0] || ''; folder = ''; }
   $('buckets').replaceChildren(...names.map(n => {
-    const b = el('button', n, () => { bucket = n; folder = ''; render(); });
+    const b = el('button', '🩷 ' + n, () => { bucket = n; folder = ''; render(); });
     b.className = n === bucket ? 'on' : '';
     return b;
   }));
