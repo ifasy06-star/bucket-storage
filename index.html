@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bucket Storage</title>
+<style>
+:root{--teal:#0d7560;--line:#cddbd7}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-wrap:wrap;min-height:100vh;background:#eef3f2;color:#17211f;font:15px system-ui,sans-serif}
+aside{width:240px;padding:16px;background:#fff;border-right:1px solid var(--line)}
+main{flex:1;min-width:300px;padding:16px}
+button,input{padding:8px 10px;margin:0 4px 8px 0;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
+button{cursor:pointer}.main{background:var(--teal);color:#fff}
+#buckets button{display:block;width:100%;text-align:left}#buckets .on{background:#dcefe9}
+#drop{padding:16px;border:2px dashed var(--line);border-radius:8px}#drop.over{background:#dcefe9}
+li{display:flex;gap:8px;align-items:center;padding:8px;background:#fff;border-bottom:1px solid var(--line)}
+li>:first-child{margin-right:auto}ul{padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<aside>
+  <h2>Bucket Storage</h2>
+  <button class="main admin" id="newBucket">Buat bucket</button>
+  <div id="buckets"></div>
+  <button id="login">Masuk admin</button>
+</aside>
+<main>
+  <h2 id="title"></h2>
+  <input type="search" id="search" placeholder="Cari nama file...">
+  <button class="admin" id="newFolder">Folder baru</button>
+  <button class="admin" id="delBucket">Hapus bucket</button>
+  <p id="status" role="status"></p>
+  <div id="drop" class="admin">Seret file ke sini atau <input type="file" id="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg"> (maks. 4 MB per file)</div>
+  <ul id="list"></ul>
+</main>
+<script>
+let files = [], bucket = '', folder = '', password = '';
+const $ = id => document.getElementById(id);
+
+async function api(params, body) {
+  const r = await fetch('/api/files?' + new URLSearchParams(params), { method: 'POST', headers: { 'x-password': encodeURIComponent(password) }, body });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Server error ' + r.status);
+}
+async function load() {
+  try {
+    const r = await fetch('/api/files');
+    if (!r.ok) throw new Error();
+    files = await r.json();
+    render();
+  } catch { $('status').textContent = 'Gagal memuat. Cek apakah Blob sudah tersambung.'; }
+}
+async function run(task) {
+  $('status').textContent = 'Memproses...';
+  try { await task(); $('status').textContent = 'Berhasil.'; await load(); }
+  catch (e) { $('status').textContent = e.message; }
+}
+function el(tag, text, onclick) {
+  const e = document.createElement(tag);
+  e.textContent = text; e.onclick = onclick;
+  return e;
+}
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const names = [...new Set(files.map(f => f.path.split('/')[0]))];
+  if (!names.includes(bucket)) { bucket = names[0] || ''; folder = ''; }
+  $('buckets').replaceChildren(...names.map(n => {
+    const b = el('button', n, () => { bucket = n; folder = ''; render(); });
+    b.className = n === bucket ? 'on' : '';
+    return b;
+  }));
+  $('title').textContent = [bucket, folder].filter(Boolean).join(' / ') || 'Belum ada bucket';
+  document.querySelectorAll('.admin').forEach(e => e.hidden = !password);
+  $('newFolder').hidden = !password || !bucket || !!folder;
+  $('delBucket').hidden = !password || !bucket;
+  $('drop').hidden = !password || !bucket;
+
+  const rows = [], prefix = [bucket, folder].filter(Boolean).join('/') + '/';
+  if (folder && !q) rows.push(row(el('button', '⬅ Kembali', () => { folder = ''; render(); })));
+  const folders = new Set();
+  for (const f of files) {
+    const parts = f.path.split('/'), name = parts.at(-1);
+    if (!q) {
+      if (!f.path.startsWith(prefix)) continue;
+      const rest = f.path.slice(prefix.length).split('/');
+      if (rest.length > 1) { folders.add(rest[0]); continue; }
+    }
+    if (name === '.keep' || !name.toLowerCase().includes(q)) continue;
+    const a = el('a', '📄 ' + (q ? f.path : name));
+    a.href = f.url; a.target = '_blank';
+    const li = row(a, el('small', (f.size / 1024).toFixed(1) + ' KB'));
+    if (password) li.append(el('button', 'Hapus', () => confirm('Hapus file ini?') && run(() => api({ action: 'deletefile', path: f.path }))));
+    rows.push(li);
+  }
+  for (const n of folders) rows.push(row(el('button', '📁 ' + n, () => { folder = n; render(); })));
+  $('list').replaceChildren(...(rows.length ? rows : [row(el('span', q ? 'Tidak ada hasil.' : 'Belum ada isi.'))]));
+}
+function row(...children) { const li = document.createElement('li'); li.append(...children); return li; }
+function upload(list) {
+  run(async () => {
+    for (const f of list) {
+      if (f.size > 4 * 1024 * 1024) throw new Error(f.name + ' lebih dari 4 MB');
+      await api({ action: 'upload', path: [bucket, folder].filter(Boolean).join('/'), name: f.name }, f);
+    }
+    $('file').value = '';
+  });
+}
+$('login').onclick = async () => {
+  password = prompt('Password admin') || '';
+  try { await api({ action: 'login' }); $('status').textContent = 'Masuk sebagai admin.'; }
+  catch (e) { password = ''; $('status').textContent = e.message; }
+  render();
+};
+const make = prefix => { const n = (prompt('Nama') || '').trim(); if (n) run(() => api({ action: 'mkdir', path: prefix + n })); };
+$('newBucket').onclick = () => make('');
+$('newFolder').onclick = () => make(bucket + '/');
+$('delBucket').onclick = () => confirm('Hapus ' + bucket + ' beserta isinya?') && run(() => api({ action: 'deletebucket', path: bucket }));
+$('search').oninput = render;
+$('file').onchange = e => upload([...e.target.files]);
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); upload([...e.dataTransfer.files]); };
+render(); load();
+</script>
+</body>
+</html>
